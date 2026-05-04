@@ -9,13 +9,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const qualitySlider = document.getElementById('qualitySlider');
     const qualityValue = document.getElementById('qualityValue');
     const convertBtn = document.getElementById('convertBtn');
+    const reuploadBtn = document.getElementById('reuploadBtn');
 
     let currentFile = null;
     let selectedFormat = 'image/jpeg';
     let selectedQuality = 0.9;
 
     // Upload Click
-    uploadArea.addEventListener('click', () => fileInput.click());
+    uploadArea.addEventListener('click', (e) => {
+        if(e.target === reuploadBtn || reuploadBtn.contains(e.target)) return;
+        if(!currentFile) fileInput.click();
+    });
+
+    reuploadBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fileInput.click();
+    });
 
     // Drag & Drop
     uploadArea.addEventListener('dragover', (e) => {
@@ -56,7 +65,8 @@ document.addEventListener('DOMContentLoaded', () => {
             imagePreview.src = e.target.result;
             imagePreview.hidden = false;
             uploadContent.style.opacity = '0';
-            uploadArea.classList.add('has-image');
+            reuploadBtn.hidden = false;
+            uploadArea.style.borderColor = 'transparent';
             controlsArea.classList.remove('disabled');
         };
         reader.readAsDataURL(file);
@@ -132,6 +142,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 convertBtn.style.pointerEvents = 'auto';
             };
             img.src = imagePreview.src;
-        }, 300); // slight delay for animation
+        }, 300);
     });
 });
